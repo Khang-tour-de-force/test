@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
+  clearCompleted,
   countRemaining,
   createTask,
   filterTasks,
@@ -62,6 +63,12 @@ describe('các hàm xử lý danh sách công việc', () => {
 
   it('countRemaining đếm chính xác số việc chưa hoàn thành', () => {
     expect(countRemaining(sampleTasks)).toBe(2)
+  })
+
+  it('clearCompleted chỉ giữ lại các việc chưa hoàn thành', () => {
+    const activeOnly = clearCompleted(sampleTasks)
+    expect(activeOnly).toHaveLength(2)
+    expect(activeOnly.every((t) => !t.done)).toBe(true)
   })
 })
 
