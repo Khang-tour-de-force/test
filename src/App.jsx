@@ -112,7 +112,7 @@ export default function App() {
               className="filter-btn"
               onClick={handleClearCompleted}
             >
-              Xóa việc đã xong
+              Dọn việc hoàn thành
             </button>
           )}
         </div>

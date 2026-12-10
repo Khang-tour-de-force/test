@@ -79,7 +79,7 @@ describe('App', () => {
     expect(screen.getByText('Còn 0 việc')).toBeInTheDocument()
   })
 
-  it('xóa toàn bộ các việc đã hoàn thành bằng nút Xóa việc đã xong', async () => {
+  it('xóa toàn bộ các việc đã hoàn thành bằng nút Dọn việc hoàn thành', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -89,7 +89,9 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm' }))
 
     await user.click(screen.getByRole('checkbox', { name: 'Việc xong' }))
-    await user.click(screen.getByRole('button', { name: 'Xóa việc đã xong' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Dọn việc hoàn thành' })
+    )
 
     expect(screen.queryByText('Việc xong')).not.toBeInTheDocument()
     expect(screen.getByText('Việc chưa xong')).toBeInTheDocument()
