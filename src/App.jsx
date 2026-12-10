@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import {
+  countRemaining,
+  createTask,
+  filterTasks,
+  loadTasks,
+  removeTask,
+  toggleTask,
+} from './lib/todo'
+
+export default function App() {
+  const [tasks, setTasks] = useState(() => loadTasks())
+  const [title, setTitle] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(tasks))
+  }, [tasks])
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    try {
+      const newTask = createTask(title)
+      setTasks((prev) => [...prev, newTask])
+      setTitle('')
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  function handleToggle(id) {
+    setTasks((prev) => toggleTask(prev, id))
+  }
+
+  function handleRemove(id) {
+    setTasks((prev) => removeTask(prev, id))
+  }
+
+  const visibleTasks = filterTasks(tasks, filter)
+  const remaining = countRemaining(tasks)
+
+  return (
+    <main className="app-container">
+      <div className="todo-card">
+        <header className="todo-header">
+          <h1>Quản lý công việc</h1>
+          <p className="counter">Còn {remaining} việc</p>
+        </header>
+
+        <form className="todo-form" onSubmit={handleSubmit} noValidate>
+          <div className="input-group">
+            <label htmlFor="task-title">Tên công việc</label>
+            <div className="input-row">
+              <input
+                id="task-title"
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                  if (error) setError('')
+                }}
+                placeholder="Nhập tên công việc (1–100 ký tự)..."
+              />
+              <button type="submit" className="btn-primary">
+                Thêm
+              </button>
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="error-message">
+              {error}
+            </p>
+          )}
+        </form>
+
+        <div className="filter-bar" role="group" aria-label="Bộ lọc công việc">
+          <button
+            type="button"
+            className={filter === 'all' ? 'filter-btn active' : 'filter-btn'}
+            aria-pressed={filter === 'all'}
+            onClick={() => setFilter('all')}
+          >
+            Tất cả
+          </button>
+          <button
+            type="button"
+            className={filter === 'active' ? 'filter-btn active' : 'filter-btn'}
+            aria-pressed={filter === 'active'}
+            onClick={() => setFilter('active')}
+          >
+            Chưa xong
+          </button>
+          <button
+            type="button"
+            className={filter === 'done' ? 'filter-btn active' : 'filter-btn'}
+            aria-pressed={filter === 'done'}
+            onClick={() => setFilter('done')}
+          >
+            Đã xong
+          </button>
+        </div>
+
+        <ul className="todo-list">
+          {visibleTasks.length === 0 ? (
+            <li className="empty-state">Chưa có công việc nào</li>
+          ) : (
+            visibleTasks.map((task) => (
+              <li key={task.id} className="todo-item">
+                <label className={task.done ? 'task-label done' : 'task-label'}>
+                  <input
+                    type="checkbox"
+                    checked={task.done}
+                    onChange={() => handleToggle(task.id)}
+                  />
+                  <span>{task.title}</span>
+                </label>
+                <button
+                  type="button"
+                  className="btn-delete"
+                  onClick={() => handleRemove(task.id)}
+                >
+                  Xóa
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    </main>
+  )
+}
