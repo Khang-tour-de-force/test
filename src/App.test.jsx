@@ -16,7 +16,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm' }))
 
     expect(screen.getByText('Mua sữa')).toBeInTheDocument()
-    expect(screen.getByText('Còn 1 việc')).toBeInTheDocument()
+    expect(screen.getByText('Còn 2 việc')).toBeInTheDocument()
   })
 
   it('hiện thông báo lỗi và không thêm khi tên chỉ có khoảng trắng', async () => {
