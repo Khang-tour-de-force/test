@@ -45,7 +45,7 @@ export default function App() {
     <main className="app-container">
       <div className="todo-card">
         <header className="todo-header">
-          <h1>Quản lý công việc</h1>
+          <h1>Quản lý công việc — Todo App</h1>
           <p className="counter">Còn {remaining} việc</p>
         </header>
 
