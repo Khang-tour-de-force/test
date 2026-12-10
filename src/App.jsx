@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { track } from './lib/analytics'
 import {
   clearCompleted,
   countRemaining,
@@ -24,19 +25,36 @@ export default function App() {
     try {
       const newTask = createTask(title)
       setTasks((prev) => [...prev, newTask])
+      track('add_task', { title_length: newTask.title.length })
       setTitle('')
       setError('')
     } catch (err) {
+      const trimmed = title.trim()
+      const reason = trimmed.length === 0 ? 'empty' : 'too_long'
+      track('task_invalid', { reason })
       setError(err.message)
     }
   }
 
   function handleToggle(id) {
+    const target = tasks.find((task) => task.id === id)
+    if (target && !target.done) {
+      track('complete_task')
+    }
     setTasks((prev) => toggleTask(prev, id))
   }
 
   function handleRemove(id) {
+    const target = tasks.find((task) => task.id === id)
+    if (target) {
+      track('delete_task', { was_done: target.done })
+    }
     setTasks((prev) => removeTask(prev, id))
+  }
+
+  function handleFilterChange(nextFilter) {
+    setFilter(nextFilter)
+    track('change_filter', { filter: nextFilter })
   }
 
   function handleClearCompleted() {
@@ -86,7 +104,7 @@ export default function App() {
             type="button"
             className={filter === 'all' ? 'filter-btn active' : 'filter-btn'}
             aria-pressed={filter === 'all'}
-            onClick={() => setFilter('all')}
+            onClick={() => handleFilterChange('all')}
           >
             Tất cả
           </button>
@@ -94,7 +112,7 @@ export default function App() {
             type="button"
             className={filter === 'active' ? 'filter-btn active' : 'filter-btn'}
             aria-pressed={filter === 'active'}
-            onClick={() => setFilter('active')}
+            onClick={() => handleFilterChange('active')}
           >
             Chưa xong
           </button>
@@ -102,7 +120,7 @@ export default function App() {
             type="button"
             className={filter === 'done' ? 'filter-btn active' : 'filter-btn'}
             aria-pressed={filter === 'done'}
-            onClick={() => setFilter('done')}
+            onClick={() => handleFilterChange('done')}
           >
             Đã xong
           </button>
