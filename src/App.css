@@ -171,3 +171,26 @@ body {
   padding: 20px 0;
   font-size: 0.95rem;
 }
+
+.filter-btn {
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.filter-btn:hover:not(.active) {
+  background: #e2e8f0;
+}
+
+@media (max-width: 480px) {
+  .todo-card {
+    padding: 20px 16px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  .filter-bar {
+    flex-wrap: wrap;
+  }
+}
