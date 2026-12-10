@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  clearCompleted,
   countRemaining,
   createTask,
   filterTasks,
@@ -38,8 +39,13 @@ export default function App() {
     setTasks((prev) => removeTask(prev, id))
   }
 
+  function handleClearCompleted() {
+    setTasks((prev) => clearCompleted(prev))
+  }
+
   const visibleTasks = filterTasks(tasks, filter)
   const remaining = countRemaining(tasks)
+  const completedCount = tasks.length - remaining
 
   return (
     <main className="app-container">
@@ -100,6 +106,15 @@ export default function App() {
           >
             Đã xong
           </button>
+          {completedCount > 0 && (
+            <button
+              type="button"
+              className="filter-btn"
+              onClick={handleClearCompleted}
+            >
+              Dọn việc hoàn thành
+            </button>
+          )}
         </div>
 
         <ul className="todo-list">
